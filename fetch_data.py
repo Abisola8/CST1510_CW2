@@ -13,13 +13,13 @@ import requests
 
 # ---- Settings: the only part you change for your own data ----------------
 
-URL = "https://earthquake.usgs.gov/fdsnws/event/1/query"
-PARAMS = {"format": "geojson", "minmagnitude": 2.5, "limit": 500}
-RECORDS_KEY = "features"                # the key that holds the list of records (None if the reply is already a list)
+URL = "https://disease.sh/v3/covid-19/countries"
+PARAMS = {}
+RECORDS_KEY = None             # the key that holds the list of records (None if the reply is already a list)
 
-RENAME = {"properties_mag": "mag", "properties_place": "location", "properties_time": "time", "geometry_coordinates": "coordinates", "properties_detail": "detail"}                       # ugly column name -> short column name
-KEEP = ["id", "mag", "location", "time", "properties_type", "coordinates", "detail"]                         # the columns you want, e.g. ["country", "continent", "cases"]
-MUST_HAVE = ["id", "location", "time"]                    # drop any row that is empty in these columns
+RENAME = {}                      # ugly column name -> short column name
+KEEP = ["country", "continent", "cases", "deaths", "recovered", "active"]                         # the columns you want, e.g. ["country", "continent", "cases"]
+MUST_HAVE = ["continent", "cases"]                                   # drop any row that is empty in these columns
 
 RAW_FILE = Path(__file__).parent / "DATA" / "raw.csv"
 
