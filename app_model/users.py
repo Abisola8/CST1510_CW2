@@ -14,7 +14,7 @@ def is_valid_hash(password, hashed):
     return bcrypt.checkpw(password.encode("utf-8"), hashed.encode("utf-8"))
 
 
-def add_user_to_db(conn, username, hash):
+def add_user(conn, username, hash):
     curr = conn.cursor()
     curr.execute("INSERT INTO users (username, password_hash) VALUES (?, ?)", (username, hash))
     conn.commit()
@@ -22,17 +22,50 @@ def add_user_to_db(conn, username, hash):
 
 def register_user(conn, username, password):
     hash = generate_hash(password)
-    add_user_to_db(conn, username, hash)
+    add_user(conn, username, hash)
     return True, "Registered. You can login now."
 
-def get_user_from_db(conn, username):
+def get_user(conn, username):
     curr = conn.cursor()
     curr.execute("SELECT * FROM users WHERE username = ?", (username,))
     return curr.fetchone()
 
 def login_user(conn, username, password):
     """Check a username and password. Returns (True or False, a message)."""
-    _, user_name, user_hash = get_user_from_db(conn, username)
-    if user_name is not None and is_valid_hash(password, user_hash):
+    user = get_user(conn, username.strip())
+    if user is not None and is_valid_hash(password, user[2]):
         return True, "Welcome back!"
-    return False, "Incorrect username or password"
+    return False, "Wrong username or password." 
+
+def migrate_users_file(conn, path):
+    """Copy the users from the Week 9 users.txt into the database. Returns how many were added."""
+    if not path.exists():
+        return 0
+    added = 0
+    with open(path, "r") as file:
+        for line in file:
+            name, password_hash = line.strip().split(",", 1)
+            if get_user(conn, name) is None:
+                add_user(conn, name, password_hash)
+                added += 1
+    return added
+
+def get_all_users(conn):
+    """SELECT every user."""
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM users")
+    return cur.fetchall()
+
+def update_role(conn, username, new_role):
+    """UPDATE one user's role."""
+    cur = conn.cursor()
+    cur.execute("UPDATE users SET role = ? WHERE username = ?", (new_role, username))
+    conn.commit()
+
+
+def delete_user(conn, username):
+    """DELETE one user. (Without the WHERE it would delete everybody!)"""
+    cur = conn.cursor()
+    cur.execute("DELETE FROM users WHERE username = ?", (username,))
+    conn.commit()
+

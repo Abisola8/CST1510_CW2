@@ -1,46 +1,47 @@
 import streamlit as st
-from app_model.db import connect_db
-from app_model.records import load_csv, read_all_data
 
+from app_model.db import connect_db
+from app_model.records import count_records, get_all_records, get_columns, search_records
+from app_model.session import require_login
+
+st.set_page_config(page_title="Data", layout="wide")
+require_login()
+
+st.title("Data")
 conn = connect_db()
 
-st.title("Data Dashboard")
-
-if not st.session_state.get("logged_in", False):
-    st.warning("Please log in to view the data.")
+try:
+    df = get_all_records(conn)
+except Exception:          # the records table does not exist yet
+    st.info("The database has no data yet. Run `python load_data.py` in the terminal first.")
     st.stop()
 
-st.success("You are logged in!")
+# search
+left, right = st.columns([1, 2])
+search_column = left.selectbox("Search in column", get_columns(conn))
+search_text = right.text_input("Contains")
+if search_text:
+    df = search_records(conn, search_column, search_text)
 
-df = read_all_data(conn).dropna(subset=["continent"])
+# sort
+sort_column = st.selectbox("Sort by", df.columns)
+largest_first = st.checkbox("Largest first", value=True)
+df = df.sort_values(sort_column, ascending=not largest_first)
 
-# side bar filters
+st.caption(f"Showing {len(df)} of {count_records(conn)} rows")
+st.dataframe(df, hide_index=True)
+conn.close()
+"""
 
-st.sidebar.header("Filter by Continent")
+Save, go to the browser, press `R` (or *Rerun*), log in, and open **Data** in the left menu. Try the search box and the sort options.
 
-continents = df["continent"].unique().tolist()
-selected_continent = st.sidebar.multiselect("Select a continent", options=continents, default=continents)
+**Exercise.** Add one more widget: for example a `st.slider` that keeps only the rows where a number column is above a value you choose.
+<details><summary>One possible answer</summary>
 
-filtered_df = df[df["continent"].isin(selected_continent)]
+Add this after the search block and before the sort block, and change `"mag"` to one of your own number columns:
 
-# Summary numbers
-
-c1,c2,c3 = st.columns(3)
-c1.metric("Total Records", len(filtered_df))
-c2.metric("Total Cases", int(filtered_df["cases"].sum()))
-c3.metric("Total Deaths", int(filtered_df["deaths"].sum()))
-
-left, right = st.columns(2)
-
-with left:
-    st.subheader("Total Cases by Continent")
-    continent_cases = filtered_df.groupby("continent")["cases"].sum().sort_values(ascending=False)
-    st.bar_chart(continent_cases)
-
-with right:
-    st.subheader("Total Deaths by Continent")
-    continent_deaths = filtered_df.groupby("continent")["deaths"].sum().sort_values(ascending=False)
-    st.bar_chart(continent_deaths)
-
-with st.expander("View Data"):
-    st.dataframe(filtered_df)
+```python
+low, high = float(df["mag"].min()), float(df["mag"].max())
+chosen = st.slider("mag range", low, high, (low, high))
+df = df[df["mag"].between(*chosen)]
+"""
