@@ -7,7 +7,7 @@ from app_model.session import require_login
 st.set_page_config(page_title="Data", layout="wide")
 require_login()
 
-st.title("Data")
+st.title("Covid Data")
 conn = connect_db()
 
 try:
@@ -23,6 +23,12 @@ search_text = right.text_input("Contains")
 if search_text:
     df = search_records(conn, search_column, search_text)
 
+# filter
+
+low, high = int(df["cases"].min()), int(df["cases"].max())
+chosen = st.slider("cases range", low, high, (low, high))
+df = df[df["cases"].between(*chosen)]
+
 # sort
 sort_column = st.selectbox("Sort by", df.columns)
 largest_first = st.checkbox("Largest first", value=True)
@@ -31,17 +37,3 @@ df = df.sort_values(sort_column, ascending=not largest_first)
 st.caption(f"Showing {len(df)} of {count_records(conn)} rows")
 st.dataframe(df, hide_index=True)
 conn.close()
-"""
-
-Save, go to the browser, press `R` (or *Rerun*), log in, and open **Data** in the left menu. Try the search box and the sort options.
-
-**Exercise.** Add one more widget: for example a `st.slider` that keeps only the rows where a number column is above a value you choose.
-<details><summary>One possible answer</summary>
-
-Add this after the search block and before the sort block, and change `"mag"` to one of your own number columns:
-
-```python
-low, high = float(df["mag"].min()), float(df["mag"].max())
-chosen = st.slider("mag range", low, high, (low, high))
-df = df[df["mag"].between(*chosen)]
-"""

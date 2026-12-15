@@ -11,7 +11,7 @@ init_session()
 conn = connect_db()
 create_user_table(conn)
 
-st.title("CST1510 Data App")
+st.title("CST1510 Covid Checker App")
 
 if st.session_state["logged_in"]:
     st.success(f"You are logged in as {st.session_state['username']}.")

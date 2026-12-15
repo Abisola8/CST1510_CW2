@@ -20,7 +20,7 @@ if df.empty:
 text_columns = list(df.select_dtypes(exclude="number").columns)
 number_columns = [c for c in df.select_dtypes("number").columns if c != "row_id"]
 
-category = st.sidebar.selectbox("Group by (text column)", text_columns)
+category = "continent"
 value = st.sidebar.selectbox("Measure (number column)", number_columns)
 
 # filter
@@ -34,16 +34,18 @@ if df.empty:
 
 # headline numbers
 c1, c2, c3 = st.columns(3)
-c1.metric("Rows", len(df))
-c2.metric(f"Average {value}", round(df[value].mean(), 2))
-c3.metric(f"Highest {value}", df[value].max())
+c1.metric("Total cases", (df["cases"].sum()))
+c2.metric(f"Active cases", (df["active"].sum()))
+c3.metric(f"Total deaths", (df["deaths"].sum()))
 
 # charts
 left, right = st.columns(2)
-left.subheader(f"Rows per {category}")
-left.bar_chart(df[category].value_counts())
-right.subheader(f"Average {value} per {category}")
-right.bar_chart(df.groupby(category)[value].mean())
+left.subheader(f"Top 10 countries by {value}")
+top_10 = df.sort_values(value, ascending=False).head(10)
+left.bar_chart(top_10.set_index("country")[value])
 
-st.subheader(f"Every row: {value}")
+right.subheader(f"Total {value} per continent")
+right.bar_chart(df.groupby("continent")[value].sum())
+
+st.subheader(f"All {value}")
 st.line_chart(df[value].reset_index(drop=True))
