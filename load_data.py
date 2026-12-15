@@ -5,7 +5,7 @@ from app_model.records import count_records, load_csv
 from app_model.schema import create_user_table
 from app_model.users import migrate_users_file
 
-PATH = Path(__file__).parent / "DATA"
+PATH = Path(__file__).parent / "DATA" 
 
 
 if __name__ == "__main__":
