@@ -21,9 +21,17 @@ def add_user(conn, username, hash):
     print(f"User {username} added to database.")
 
 def register_user(conn, username, password):
-    hash = generate_hash(password)
-    add_user(conn, username, hash)
-    return True, "Registered. You can login now."
+    """Add a new user. Returns (True or False, a message)."""
+    username = username.strip()
+    if username == "":
+        return False, "Username cannot be empty."
+    if len(password) < 8:
+        return False, "Password must be at least 8 characters."
+    try:
+        add_user(conn, username, generate_hash(password))
+    except sqlite3.IntegrityError:          # the UNIQUE rule on username
+        return False, "That username is already taken."
+    return True, "Registered. You can log in now."
 
 def get_user(conn, username):
     curr = conn.cursor()

@@ -2,9 +2,9 @@
 import sqlite3
 from pathlib import Path
 
-DB_FILE = Path(__file__).parent.parent / "DATA" / "app.db"
+DB_PATH = Path(__file__).parent.parent / "DATA" / "app.db"
 
-def connect_db(db_file=DB_FILE):
-    """Connects to SQL database"""
-    conn = sqlite3.connect(db_file)
-    return conn
+def connect_db(path=DB_PATH):
+    """Open the database file (it is created if it does not exist) and return the connection."""
+    path.parent.mkdir(exist_ok=True)
+    return sqlite3.connect(path)
