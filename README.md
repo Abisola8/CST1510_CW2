@@ -3,7 +3,6 @@
 
 # This app stores data from Covid-19 cases and allows users to check and sort the data, as well as modify cases that have been input.
 
-[Demo Video](CST1510CW2_Demo.mp4) 
 
 ![alt text](Dashboard_Screenshot.png)
 

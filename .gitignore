@@ -23,6 +23,8 @@
 !.streamlit/
 !.streamlit/secrets.toml.example
 
+!Dashboard_Screenshot.png
+
 # Never commit these
 __pycache__/
 *.pyc
