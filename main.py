@@ -8,7 +8,7 @@ from pathlib import Path
 from app_model.records import load_csv
 
 
-st.set_page_config(page_title="CST1510 Data App", layout="wide")
+st.set_page_config(page_title="CST1510 Covid Checker App", layout="wide")
 init_session()
 
 conn = connect_db()

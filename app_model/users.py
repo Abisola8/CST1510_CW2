@@ -76,4 +76,3 @@ def delete_user(conn, username):
     cur = conn.cursor()
     cur.execute("DELETE FROM users WHERE username = ?", (username,))
     conn.commit()
-
